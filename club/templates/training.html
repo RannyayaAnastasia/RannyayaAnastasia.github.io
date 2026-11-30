@@ -10,7 +10,7 @@
       {% if day.future %}
       <button disabled title="{{ date_label(day.date) }}"><span>{{ day.name }}</span><strong>{{ day.date.day }}</strong></button>
       {% else %}
-      <form method="post" action="{{ url_for('training') }}">
+      <form method="post" action="{{ url_for('mark_workout') }}">
         <input type="hidden" name="csrf" value="{{ g.member.csrf }}">
         <input type="hidden" name="day" value="{{ day.value }}">
         <button name="action" value="{{ 'remove' if day.marked else 'add' }}"

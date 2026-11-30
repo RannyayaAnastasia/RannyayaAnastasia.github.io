@@ -15,7 +15,7 @@ from calendar_weeks import date_label, monday_of, today_in_moscow, workout_summa
 from oauth import PROVIDERS, authorization_url, digest, provider_profile, random_token
 from store import close_store, execute, init_store
 
-PORTFOLIO = "https://rannyayaanastasia.github.io/"
+PORTFOLIO_DIR = Path(__file__).resolve().parent.parent
 LOGIN_AGE = 10 * 60
 SESSION_AGE = 14 * 86400
 TOKEN_PATTERN = re.compile(r"[A-Za-z0-9_-]{43}")
@@ -45,16 +45,21 @@ def create_app(overrides=None):
         raise RuntimeError("Set an HTTPS APP_ORIGIN for the deployed club")
     app.teardown_appcontext(close_store)
     init_store(app)
-    app.jinja_env.globals.update(portfolio=PORTFOLIO, sections=SECTIONS, date_label=date_label)
+    app.jinja_env.globals.update(sections=SECTIONS, date_label=date_label)
 
     @app.after_request
     def response_headers(response):
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
+        stylesheet_sources = "'self'"
+        portfolio_sources = ""
+        if request.endpoint == "home":
+            stylesheet_sources += " https://bootswatch.com https://fonts.googleapis.com"
+            portfolio_sources = "img-src 'self'; font-src https://fonts.gstatic.com; "
         response.headers["Content-Security-Policy"] = (
-            "default-src 'none'; style-src 'self'; form-action 'self'; "
-            "base-uri 'none'; frame-ancestors 'none'"
+            f"default-src 'none'; style-src {stylesheet_sources}; {portfolio_sources}"
+            "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
         )
         return response
 
@@ -74,9 +79,21 @@ def create_app(overrides=None):
 
     @app.get("/")
     def home():
-        if load_member():
-            return redirect(url_for("training"), 303)
-        return login_page()
+        html = (PORTFOLIO_DIR / "index.html").read_text(encoding="utf-8")
+        # Keep the same HTML usable on static hosting. Flask adds the club link.
+        return html.replace(
+            "<!-- club-link -->",
+            f'<a class="quiet-link" href="{url_for("magic")}">Войти в клуб</a>',
+            1,
+        )
+
+    @app.get("/styles.css")
+    def portfolio_stylesheet():
+        return send_from_directory(PORTFOLIO_DIR, "styles.css")
+
+    @app.get("/assets/<path:filename>")
+    def portfolio_asset(filename):
+        return send_from_directory(PORTFOLIO_DIR / "assets", filename)
 
     @app.get("/auth/<provider>")
     def start_login(provider):
@@ -97,7 +114,7 @@ def create_app(overrides=None):
     def finish_login(provider):
         if not provider_id(provider):
             return login_page(), 503
-        error_response = redirect(url_for("home", login="error"), 303)
+        error_response = redirect(url_for("magic", login="error"), 303)
         browser = read_cookie("oauth-" + provider)
         state = request.args.get("state", "")
         if not browser or not TOKEN_PATTERN.fullmatch(state):
@@ -138,7 +155,7 @@ def create_app(overrides=None):
             "DELETE FROM sessions WHERE expires <= %s OR token_hash = %s",
             timestamp, digest(read_cookie("session") or ""),
         )
-        response = redirect(url_for("training"), 303)
+        response = redirect(url_for("magic"), 303)
         set_cookie(response, "oauth-" + provider, "", 0)
         return set_cookie(response, "session", token, SESSION_AGE)
 
@@ -146,7 +163,7 @@ def create_app(overrides=None):
     @members_only
     def logout():
         execute("DELETE FROM sessions WHERE token_hash = %s", digest(g.session_token))
-        return set_cookie(redirect(url_for("home"), 303), "session", "", 0)
+        return set_cookie(redirect(url_for("magic"), 303), "session", "", 0)
 
     @app.route("/profile", methods=["GET", "POST"])
     @members_only
@@ -157,15 +174,24 @@ def create_app(overrides=None):
             return redirect(url_for("profile"), 303)
         return render_template("profile.html", title="Профиль")
 
-    @app.route("/training", methods=["GET", "POST"])
+    @app.get("/training")
+    def legacy_training():
+        return redirect(url_for("magic"), 303)
+
+    @app.post("/training")
+    @app.post("/magic")
     @members_only
-    def training():
+    def mark_workout():
+        today = today_in_moscow()
+        update_workout(monday_of(today), today)
+        return redirect(url_for("magic"), 303)
+
+    @app.get("/magic")
+    def magic():
+        if not load_member():
+            return login_page()
         today = today_in_moscow()
         monday = monday_of(today)
-        if request.method == "POST":
-            update_workout(monday, today)
-            return redirect(url_for("training"), 303)
-
         members = execute("SELECT id, name FROM members ORDER BY name, id").fetchall()
         days_by_member = {member["id"]: [] for member in members}
         for workout in execute("SELECT member_id, day FROM workouts WHERE day <= %s", today.isoformat()):
@@ -307,7 +333,7 @@ def members_only(view):
         if not member:
             if request.method == "POST":
                 abort(401, "Войди в клуб, чтобы продолжить.")
-            return redirect(url_for("home"), 303)
+            return redirect(url_for("magic"), 303)
         if request.method == "POST":
             origin = request.headers.get("Origin")
             if origin and origin != current_app.config["APP_ORIGIN"]:

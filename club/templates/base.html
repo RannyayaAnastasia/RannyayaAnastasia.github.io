@@ -11,7 +11,7 @@
 <body>
   <a class="skip" href="#main">Перейти к содержанию</a>
   <header class="site-header">
-    <div class="wrap top"><a href="{{ url_for('home') }}">Клуб Анастасии</a><a href="{{ portfolio }}">Портфолио</a></div>
+    <div class="wrap top"><a href="{{ url_for('magic') }}">Клуб Анастасии</a><a href="{{ url_for('home') }}">Портфолио</a></div>
   </header>
   <main class="wrap" id="main">
     {% if g.member %}
@@ -25,7 +25,7 @@
     </div>
     <nav class="tabs" aria-label="Разделы клуба">
       {% for key, name in sections.items() %}
-      {% set path = url_for('training') if key == 'training' else url_for('recommendations', kind=key) %}
+      {% set path = url_for('magic') if key == 'training' else url_for('recommendations', kind=key) %}
       <a href="{{ path }}"{% if current == key %} aria-current="page"{% endif %}>{{ name }}</a>
       {% endfor %}
     </nav>
