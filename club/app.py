@@ -52,7 +52,11 @@ def create_app(overrides=None):
     def response_headers(response):
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
+        # no-referrer makes browsers send Origin: null for regular form POSTs.
+        if request.endpoint in {"start_login", "finish_login"}:
+            response.headers["Referrer-Policy"] = "no-referrer"
+        else:
+            response.headers["Referrer-Policy"] = "same-origin"
         stylesheet_sources = "'self'"
         font_sources = ""
         if request.endpoint == "home":
