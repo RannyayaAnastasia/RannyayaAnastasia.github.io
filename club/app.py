@@ -80,10 +80,10 @@ def create_app(overrides=None):
     @app.get("/")
     def home():
         html = (PORTFOLIO_DIR / "index.html").read_text(encoding="utf-8")
-        # Keep the same HTML usable on static hosting. Flask adds the club link.
+        # The static copy links to Render, while Flask opens its own club route.
         return html.replace(
-            "<!-- club-link -->",
-            f'<a class="quiet-link" href="{url_for("magic")}">Войти в клуб</a>',
+            'href="https://rannyaya-club.onrender.com/magic"',
+            f'href="{url_for("magic")}"',
             1,
         )
 
