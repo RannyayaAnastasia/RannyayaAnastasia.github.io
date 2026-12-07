@@ -11,7 +11,7 @@
   --line: #48534a;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.65 system-ui, sans-serif; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 1rem/1.65 system-ui, sans-serif; }
 a { color: var(--sage); text-underline-offset: .23em; }
 a:hover { color: var(--text); }
 :focus-visible { outline: 2px solid var(--lavender); outline-offset: 4px; }
@@ -24,6 +24,7 @@ h3 { font-size: 1.15rem; }
 .top, .member-bar, .tabs, .actions, .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .top { justify-content: space-between; padding-block: 1rem; }
 .top a, .tabs a { text-decoration: none; }
+.club-brand { font-weight: 650; }
 main.wrap { padding-block: 2rem 4rem; }
 .skip { position: absolute; left: 1rem; top: 1rem; padding: .75rem; background: var(--bg); transform: translateY(-200%); }
 .skip:focus { transform: none; }
@@ -88,6 +89,22 @@ details > form { margin-top: .75rem; }
 summary { cursor: pointer; color: var(--sage); }
 .profile { max-width: 34rem; }
 .profile p { margin: 1rem 0 0; }
+@media (min-width: 72rem) {
+  body { isolation: isolate; }
+  body::before, body::after {
+    content: "";
+    position: fixed;
+    inset-block: 0;
+    width: min(22rem, calc((100% - 66rem) / 2));
+    z-index: -1;
+    pointer-events: none;
+    background: url("/assets/club-print.webp") center top / max(100%, 12rem) auto repeat-y;
+    opacity: .7;
+    mask-image: linear-gradient(to right, #000 20%, transparent 100%);
+  }
+  body::before { left: 0; }
+  body::after { right: 0; transform: scaleX(-1); }
+}
 @media (max-width: 42rem) {
   .columns { grid-template-columns: 1fr; gap: .8rem; }
   .member-bar { justify-content: flex-start; }

@@ -16,6 +16,7 @@ from oauth import PROVIDERS, authorization_url, digest, provider_profile, random
 from store import close_store, execute, init_store
 
 PORTFOLIO_DIR = Path(__file__).resolve().parent.parent
+CLUB_NAME = "materialpoint club"
 LOGIN_AGE = 10 * 60
 SESSION_AGE = 14 * 86400
 TOKEN_PATTERN = re.compile(r"[A-Za-z0-9_-]{43}")
@@ -45,7 +46,7 @@ def create_app(overrides=None):
         raise RuntimeError("Set an HTTPS APP_ORIGIN for the deployed club")
     app.teardown_appcontext(close_store)
     init_store(app)
-    app.jinja_env.globals.update(sections=SECTIONS, date_label=date_label)
+    app.jinja_env.globals.update(club_name=CLUB_NAME, sections=SECTIONS, date_label=date_label)
 
     @app.after_request
     def response_headers(response):
@@ -53,12 +54,12 @@ def create_app(overrides=None):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         stylesheet_sources = "'self'"
-        portfolio_sources = ""
+        font_sources = ""
         if request.endpoint == "home":
             stylesheet_sources += " https://bootswatch.com https://fonts.googleapis.com"
-            portfolio_sources = "img-src 'self'; font-src https://fonts.gstatic.com; "
+            font_sources = "font-src https://fonts.gstatic.com; "
         response.headers["Content-Security-Policy"] = (
-            f"default-src 'none'; style-src {stylesheet_sources}; {portfolio_sources}"
+            f"default-src 'none'; style-src {stylesheet_sources}; img-src 'self'; {font_sources}"
             "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
         )
         return response
