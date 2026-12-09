@@ -64,3 +64,20 @@ blockquote{border-left-color:var(--peach);color:#d9c1a9}
 .contact-list>a:nth-child(1) .contact-type{color:var(--blue)}
 .contact-list>a:nth-child(2) .contact-type{color:var(--peach)}
 .contact-list>a:nth-child(3) .contact-type{color:var(--lavender)}
+
+@media (min-width: 72rem) {
+  body { isolation: isolate; }
+  body::before, body::after {
+    content: "";
+    position: fixed;
+    inset-block: 0;
+    width: min(22rem, max(48px, calc((100% - 1120px) / 2)));
+    z-index: -1;
+    pointer-events: none;
+    background: url("assets/club-print.webp") center top / max(100%, 12rem) auto repeat-y;
+    opacity: .7;
+    mask-image: linear-gradient(to right, #000 20%, transparent);
+  }
+  body::before { left: 0; }
+  body::after { right: 0; transform: scaleX(-1); }
+}
