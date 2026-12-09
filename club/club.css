@@ -111,27 +111,53 @@ summary { cursor: pointer; color: var(--sage); }
 }
 
 .book-game { text-align: center; }
-.book-draw { border: 0; padding: 0; margin: 1.5rem auto 1rem; max-width: 30rem; }
-.book-draw summary { display: grid; justify-items: center; gap: .55rem; list-style: none; }
-.book-draw summary::-webkit-details-marker { display: none; }
-.card-surface {
-  display: grid;
-  place-items: center;
-  width: min(12rem, 100%);
-  padding: 1.1rem;
+.book-dialog {
+  width: min(28rem, calc(100% - 2rem));
+  padding: 2.75rem 1rem 1.25rem;
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  text-align: center;
+}
+.book-dialog::backdrop { background: rgb(9 13 11 / 92%); }
+html:has(.book-dialog[open]) { overflow: hidden; }
+.dismiss { position: absolute; top: 0; right: .3rem; background: transparent; color: white; font-size: 1.7rem; line-height: 1; }
+.book-dialog .dismiss:hover { color: var(--sage); }
+.flip-card {
+  display: block;
+  width: min(14rem, 100%, 40vh);
+  margin: .5rem auto 1.25rem;
+  padding: 0;
   aspect-ratio: 5 / 7;
-  border-radius: .65rem;
-  background: white;
-  box-shadow: 0 .45rem 1.25rem #10141066;
+  border: 0;
+  background: transparent;
+  perspective: 65rem;
 }
-.book-draw[open] .card-surface {
+.book-dialog .flip-card:hover { filter: none; }
+.card-rotor { position: relative; display: block; height: 100%; transform-style: preserve-3d; transition: transform .65s ease-in-out; }
+.flip-card.is-open .card-rotor { transform: rotateY(180deg); }
+.card-side {
+  position: absolute;
+  inset: 0;
+  border-radius: .7rem;
+  backface-visibility: hidden;
+  box-shadow: 0 .5rem 1.5rem #0005;
+}
+.card-back { background: white; }
+.card-face {
+  display: grid;
+  align-content: center;
+  gap: .75rem;
+  padding: 1.2rem;
   background: var(--sage);
-  outline: 1px solid var(--paper);
+  color: var(--bg);
+  outline: 1px solid var(--line);
   outline-offset: -.5rem;
+  transform: rotateY(180deg);
+  overflow-wrap: anywhere;
 }
-.card-inscription { display: none; }
-.book-draw[open] .card-inscription { display: grid; gap: .75rem; min-width: 0; color: var(--paper); overflow-wrap: anywhere; }
-.card-inscription strong { font: 1.4rem/1.2 Georgia, serif; }
-.card-clue { color: var(--text); font: italic 1.1rem/1.5 Georgia, serif; }
-.card-close, .book-draw[open] .card-open { display: none; }
-.book-draw[open] .card-close { display: inline; }
+.card-face strong { font: 1.45rem/1.2 Georgia, serif; }
+#book-clue { font: italic 1.12rem/1.5 Georgia, serif; margin-bottom: 1.25rem; }
+@media (prefers-reduced-motion: reduce) {
+  .card-rotor { transition: none; }
+}

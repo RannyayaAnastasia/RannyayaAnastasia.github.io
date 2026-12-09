@@ -9,22 +9,24 @@
 {% endmacro %}
 {% block content %}
 <h1>{{ title }}</h1>
-{% if card %}
+{% if deck %}
 <section class="panel book-game" id="book-game" aria-labelledby="game-title">
   <h2 id="game-title">Книжное свидание вслепую</h2>
-  <p class="muted">Угадай книгу с моей полки по подсказке и переверни карту.</p>
-  <details class="book-draw">
-    <summary>
-      <span class="card-surface">
-        <span class="card-inscription"><strong>{{ card.title }}</strong>{{ card.author }}</span>
-      </span>
-      <span class="card-clue">{{ card.clue }}</span>
-      <span class="card-open">Перевернуть карту</span>
-      <span class="card-close">Скрыть книгу</span>
-    </summary>
-  </details>
-  <a href="{{ card.next_url }}">Вытянуть другую карту</a>
+  <p class="muted">Не знаете что прочитать? Попробуйте вытянуть карту со случайной книгой с моей книжной полки</p>
+  <button id="start-draw" type="button" aria-haspopup="dialog">Попробовать</button>
 </section>
+<dialog class="book-dialog" aria-label="Книжное свидание вслепую" data-deck='{{ deck|tojson }}'>
+  <form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form>
+  <button class="flip-card" type="button" aria-label="Перевернуть карту" aria-describedby="book-clue" autofocus>
+    <span class="card-rotor" aria-hidden="true">
+      <span class="card-side card-back"></span>
+      <span class="card-side card-face"><strong></strong><span></span></span>
+    </span>
+  </button>
+  <p id="book-clue" aria-live="polite"></p>
+  <button class="another-card" type="button">Вытянуть другую карту</button>
+</dialog>
+<script defer src="{{ url_for('portfolio_asset', filename='book-draw.js') }}"></script>
 {% endif %}
 <div class="columns">
   <section class="panel">
