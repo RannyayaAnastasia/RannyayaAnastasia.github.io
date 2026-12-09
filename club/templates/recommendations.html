@@ -19,7 +19,7 @@
   <form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form>
   <button class="flip-card" type="button" aria-label="Перевернуть карту" aria-describedby="book-clue" autofocus>
     <span class="card-rotor" aria-hidden="true">
-      <span class="card-side card-back"></span>
+      <img class="card-side card-back" alt="">
       <span class="card-side card-face"><strong></strong><span></span></span>
     </span>
   </button>
@@ -27,6 +27,32 @@
   <button class="another-card" type="button">Вытянуть другую карту</button>
 </dialog>
 <script defer src="{{ url_for('portfolio_asset', filename='book-draw.js') }}"></script>
+{% endif %}
+{% if kind == 'music' %}
+<section id="music-picker" class="panel">
+  <h2>Что включить?</h2>
+  <form class="fields" method="get" action="{{ url_for('recommendations', kind='music', _anchor='music-picker') }}">
+    <input type="hidden" name="pick" value="1">
+    {% for key, label, options in questions %}
+    <label>{{ label }}
+      <select name="{{ key }}">
+        <option value="">Пропустить</option>
+        {% for option in options %}
+        <option{% if answers.get(key) == option %} selected{% endif %}>{{ option }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% endfor %}
+    <button>Подобрать трек</button>
+  </form>
+  {% if track %}
+  <blockquote>
+    <strong>{{ track.artist }} — {{ track.title }}</strong>
+    {% if track.note %}<p>{{ track.note }}</p>{% endif %}
+    <div><a href="{{ track.link }}" rel="noreferrer">{{ 'Послушать' if track.direct else 'Найти в Яндекс Музыке' }}</a></div>
+  </blockquote>
+  {% elif draw_music %}<p>Подборка пока пуста.</p>{% endif %}
+</section>
 {% endif %}
 <div class="columns">
   <section class="panel">

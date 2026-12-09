@@ -128,7 +128,7 @@ html:has(.book-dialog[open]) { overflow: hidden; }
   width: min(14rem, 100%, 40vh);
   margin: .5rem auto 1.25rem;
   padding: 0;
-  aspect-ratio: 5 / 7;
+  aspect-ratio: 3 / 4;
   border: 0;
   background: transparent;
   perspective: 65rem;
@@ -143,7 +143,7 @@ html:has(.book-dialog[open]) { overflow: hidden; }
   backface-visibility: hidden;
   box-shadow: 0 .5rem 1.5rem #0005;
 }
-.card-back { background: white; }
+.card-back { width: 100%; height: 100%; object-fit: contain; background: white; }
 .card-face {
   display: grid;
   align-content: center;

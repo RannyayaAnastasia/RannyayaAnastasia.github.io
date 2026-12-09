@@ -12,6 +12,7 @@ from flask import Flask, abort, current_app, g, redirect, render_template, reque
 from werkzeug.exceptions import HTTPException
 
 from calendar_weeks import date_label, monday_of, today_in_moscow, workout_summary
+from music_picker import QUESTIONS, pick_track
 from oauth import PROVIDERS, authorization_url, digest, provider_profile, random_token
 from store import close_store, execute, init_store
 
@@ -240,8 +241,13 @@ def create_app(overrides=None):
                WHERE r.kind = %s ORDER BY r.created DESC, r.id LIMIT 21 OFFSET %s""",
             kind, (number - 1) * 20,
         ).fetchall()
+        answers = {key: request.args.get(key) for key, _, options in QUESTIONS
+                   if request.args.get(key) in options}
+        draw_music = kind == "music" and request.args.get("pick") == "1"
         return render_template(
             "recommendations.html", title=SECTIONS[kind], current=kind, kind=kind,
+            questions=QUESTIONS, answers=answers, draw_music=draw_music,
+            track=pick_track(answers) if draw_music else None,
             deck=book_deck() if kind == "books" else None,
             items=[dict(item) for item in items[:20]], number=number, has_more=len(items) > 20,
             reactions={"": "Без отметки", "later": "Хочу познакомиться",
