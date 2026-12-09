@@ -9,6 +9,23 @@
 {% endmacro %}
 {% block content %}
 <h1>{{ title }}</h1>
+{% if card %}
+<section class="panel book-game" id="book-game" aria-labelledby="game-title">
+  <h2 id="game-title">Книжное свидание вслепую</h2>
+  <p class="muted">Угадай книгу с моей полки по подсказке и переверни карту.</p>
+  <details class="book-draw">
+    <summary>
+      <span class="card-surface">
+        <span class="card-inscription"><strong>{{ card.title }}</strong>{{ card.author }}</span>
+      </span>
+      <span class="card-clue">{{ card.clue }}</span>
+      <span class="card-open">Перевернуть карту</span>
+      <span class="card-close">Скрыть книгу</span>
+    </summary>
+  </details>
+  <a href="{{ card.next_url }}">Вытянуть другую карту</a>
+</section>
+{% endif %}
 <div class="columns">
   <section class="panel">
     <h2>{{ 'Посоветовать книгу' if kind == 'books' else 'Посоветовать музыку' }}</h2>

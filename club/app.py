@@ -3,7 +3,8 @@ import re
 from datetime import date, timedelta
 from functools import wraps
 from pathlib import Path
-from secrets import compare_digest
+from random import Random
+from secrets import compare_digest, randbits
 from time import time
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -239,6 +240,7 @@ def create_app(overrides=None):
         ).fetchall()
         return render_template(
             "recommendations.html", title=SECTIONS[kind], current=kind, kind=kind,
+            card=book_card() if kind == "books" else None,
             items=[dict(item) for item in items[:20]], number=number, has_more=len(items) > 20,
             reactions={"": "Без отметки", "later": "Хочу познакомиться",
                        "done": "Прочитала" if kind == "books" else "Послушала"},
@@ -277,6 +279,25 @@ def create_app(overrides=None):
         return redirect(url_for("recommendations", kind=kind), 303)
 
     return app
+
+
+def book_card():
+    books = []
+    for line in (PORTFOLIO_DIR / "книги.txt").read_text(encoding="utf-8").splitlines():
+        fields = [part.strip() for part in line.split(" - ", 2)]
+        if len(fields) >= 2 and all(fields[:2]):
+            books.append(fields)
+    if not books:
+        return None
+    seed = request.args.get("deck", type=int)
+    if seed is None:
+        seed = randbits(64)
+    Random(seed).shuffle(books)
+    index = request.args.get("card", 0, type=int) % len(books)
+    author, title, *clues = books[index]
+    next_params = {"deck": seed, "card": index + 1} if index + 1 < len(books) else {}
+    return dict(author=author, title=title, clue=clues[0] if clues else "Книга с моей полки",
+                next_url=url_for("recommendations", kind="books", _anchor="book-game", **next_params))
 
 
 def provider_id(provider):

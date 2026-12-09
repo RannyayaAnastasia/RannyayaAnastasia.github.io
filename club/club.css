@@ -109,3 +109,29 @@ summary { cursor: pointer; color: var(--sage); }
   .columns { grid-template-columns: 1fr; gap: .8rem; }
   .member-bar { justify-content: flex-start; }
 }
+
+.book-game { text-align: center; }
+.book-draw { border: 0; padding: 0; margin: 1.5rem auto 1rem; max-width: 30rem; }
+.book-draw summary { display: grid; justify-items: center; gap: .55rem; list-style: none; }
+.book-draw summary::-webkit-details-marker { display: none; }
+.card-surface {
+  display: grid;
+  place-items: center;
+  width: min(12rem, 100%);
+  padding: 1.1rem;
+  aspect-ratio: 5 / 7;
+  border-radius: .65rem;
+  background: white;
+  box-shadow: 0 .45rem 1.25rem #10141066;
+}
+.book-draw[open] .card-surface {
+  background: var(--sage);
+  outline: 1px solid var(--paper);
+  outline-offset: -.5rem;
+}
+.card-inscription { display: none; }
+.book-draw[open] .card-inscription { display: grid; gap: .75rem; min-width: 0; color: var(--paper); overflow-wrap: anywhere; }
+.card-inscription strong { font: 1.4rem/1.2 Georgia, serif; }
+.card-clue { color: var(--text); font: italic 1.1rem/1.5 Georgia, serif; }
+.card-close, .book-draw[open] .card-open { display: none; }
+.book-draw[open] .card-close { display: inline; }
