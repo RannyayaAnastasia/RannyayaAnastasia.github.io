@@ -4,6 +4,8 @@ const dialog = document.querySelector(".book-dialog");
 const deck = JSON.parse(dialog.dataset.deck);
 const card = dialog.querySelector(".flip-card");
 const clue = dialog.querySelector("#book-clue");
+const backs = [1, 2, 3, 4, 5];
+let remainingBacks = [];
 let remaining = [];
 let book;
 
@@ -11,6 +13,10 @@ function draw() {
   if (!remaining.length) remaining = deck.slice();
   const index = Math.floor(Math.random() * remaining.length);
   [book] = remaining.splice(index, 1);
+  if (!remainingBacks.length) remainingBacks = backs.slice();
+  const backIndex = Math.floor(Math.random() * remainingBacks.length);
+  const [back] = remainingBacks.splice(backIndex, 1);
+  card.querySelector(".card-back").src = `/assets/card-backs/${back}.webp`;
   card.classList.remove("is-open");
   // Reset to the white back before replacing the previous inscription.
   card.querySelector(".card-rotor").getAnimations().forEach(animation => animation.finish());
