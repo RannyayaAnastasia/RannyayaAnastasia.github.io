@@ -1,9 +1,14 @@
+import csv
+import logging
+from zipfile import BadZipFile
+
 from functools import lru_cache
 from pathlib import Path
 from random import choice
 from urllib.parse import urlencode, urlsplit
 
 from openpyxl import load_workbook
+from openpyxl.utils.exceptions import InvalidFileException
 
 
 QUESTIONS = (
@@ -20,22 +25,31 @@ QUESTIONS = (
 @lru_cache(maxsize=1)
 def catalog():
     path = Path(__file__).resolve().parent.parent / "Треки 1.xlsx"
-    workbook = load_workbook(path, read_only=True, data_only=True)
     try:
-        tracks = []
-        for row in workbook["Треки"].iter_rows(min_row=2, max_col=7, values_only=True):
-            artist, title, activity, mood, wish, link, note = (
-                str(value).strip() if value is not None else "" for value in row
-            )
-            if not artist or not title:
-                continue
-            direct = link.startswith(("https://", "http://")) and bool(urlsplit(link).hostname)
-            tracks.append(dict(artist=artist, title=title, activity=activity, mood=mood, wish=wish,
-                               note=note, direct=direct, link=link if direct else
-                               "https://music.yandex.ru/search?" + urlencode({"text": f"{artist} {title}"})))
-        return tracks
-    finally:
-        workbook.close()
+        workbook = load_workbook(path, read_only=True, data_only=True)
+        try:
+            rows = list(workbook["Треки"].iter_rows(min_row=2, max_col=7, values_only=True))
+        finally:
+            workbook.close()
+    except (OSError, BadZipFile, InvalidFileException, KeyError, ValueError) as error:
+        logging.getLogger(__name__).warning("Using bundled music catalog: %s", error)
+        with Path(__file__).with_name("music_catalog.csv").open(encoding="utf-8", newline="") as source:
+            reader = csv.reader(source)
+            next(reader)
+            rows = list(reader)
+
+    tracks = []
+    for row in rows:
+        artist, title, activity, mood, wish, link, note = (
+            str(value).strip() if value is not None else "" for value in row
+        )
+        if not artist or not title:
+            continue
+        direct = link.startswith(("https://", "http://")) and bool(urlsplit(link).hostname)
+        tracks.append(dict(artist=artist, title=title, activity=activity, mood=mood, wish=wish,
+                           note=note, direct=direct, link=link if direct else
+                           "https://music.yandex.ru/search?" + urlencode({"text": f"{artist} {title}"})))
+    return tracks
 
 
 def pick_track(answers):
